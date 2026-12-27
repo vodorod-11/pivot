@@ -65,7 +65,9 @@ affiliated with or endorsed by YouTube or Google.
 - Screenshots (1280×800): the five files in `store/screenshots/`
 - Small promo tile (440×280): `store/promo-440x280.png`
 
-**Homepage URL / Support URL:** the GitHub repository and its Issues page.
+**Homepage URL:** https://github.com/vodorod-11/pivot
+
+**Support URL:** https://github.com/vodorod-11/pivot/issues
 
 ## Privacy tab
 
@@ -98,7 +100,7 @@ form is read strictly, that is "Website content"; tick it and describe it as abo
 every other category unticked, and certify the three statements (no selling, no unrelated
 use, no creditworthiness use).
 
-**Privacy policy URL:** the link to `PRIVACY.md` in the public GitHub repository.
+**Privacy policy URL:** https://github.com/vodorod-11/pivot/blob/main/PRIVACY.md
 
 ## Distribution tab
 

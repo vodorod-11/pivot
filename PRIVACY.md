@@ -46,5 +46,5 @@ YouTube Music for you.
 
 ## Changes and contact
 
-Changes to this policy are published in this file. Questions and problems: open an issue
-on the project's GitHub repository.
+Changes to this policy are published in this file. Questions and problems: open an issue at
+https://github.com/vodorod-11/pivot/issues.
