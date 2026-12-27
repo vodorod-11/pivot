@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "Pivot — Metro skin & tools for YouTube Music",
+  "short_name": "Pivot",
+  "version": "1.0.0",
+  "description": "A modern Metro UI skin for YouTube Music with a now-playing stage, synced lyrics, mini player, playlist tools, equaliser and stats.",
+  "minimum_chrome_version": "120",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Pivot"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["storage", "notifications", "scripting"],
+  "host_permissions": ["https://music.youtube.com/*", "https://lrclib.net/*"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://music.youtube.com/*"],
+      "css": ["content/skin.css", "content/ui.css"],
+      "js": ["content/boot.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://music.youtube.com/*"],
+      "js": [
+        "content/core.js",
+        "content/audio.js",
+        "content/lyrics.js",
+        "content/stats.js",
+        "content/stage.js",
+        "content/card.js",
+        "content/mini.js",
+        "content/now.js",
+        "content/playlist.js",
+        "content/hub.js",
+        "content/main.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://music.youtube.com/*"],
+      "js": ["content/bridge.js"],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    }
+  ]
+}

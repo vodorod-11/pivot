@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pivot — mini player on other tabs</title>
+    <link rel="stylesheet" href="popup.css" />
+    <style>
+      body { width: auto; padding: 26px 28px; }
+      p { margin: 10px 0 0; font-size: 14.5px; line-height: 1.5; color: rgba(255, 255, 255, 0.78); }
+      .btn.go { background: linear-gradient(90deg, var(--a1), var(--a2)); box-shadow: none; }
+      .btn.go:hover { color: #fff; filter: brightness(1.1); }
+    </style>
+  </head>
+  <body>
+    <h1>pivot</h1>
+    <p>The mini player pill sits on your other tabs while music plays. To draw it there, the browser has to let Pivot run on other sites.</p>
+    <p>Pivot only draws the pill on those pages. It does not read them or send anything anywhere.</p>
+    <p class="status" id="status"></p>
+    <div class="actions">
+      <button class="btn" id="no" type="button">not now</button>
+      <button class="btn go" id="yes" type="button">allow</button>
+    </div>
+    <script src="allow.js"></script>
+  </body>
+</html>

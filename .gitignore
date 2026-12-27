@@ -1,0 +1,4 @@
+# packaged builds for the store
+dist/
+# development captures
+preview/
