@@ -213,6 +213,22 @@
 
   // ── player access ──────────────────────────────────────────
   PV.video = () => document.querySelector('#movie_player video') || document.querySelector('video');
+  // ── the two player bars ────────────────────────────────────
+  // YouTube Music ships two player bars: the long-standing <ytmusic-player-bar>, and a
+  // newer <ytmusic-miniplayer> it is rolling out (seen first in Firefox). Everything
+  // that reads or drives the bar goes through this section, so the rest of Pivot does
+  // not care which one is on the page.
+  const OLD = 'ytmusic-player-bar';
+  const NEW = 'ytmusic-miniplayer';
+  PV.barKind = () => (document.querySelector(OLD) ? 'classic' : document.querySelector(NEW) ? 'new' : null);
+  // position and length of the current track in whole seconds, as the bar shows them
+  const barClock = () => {
+    const a = document.querySelector(`${OLD} #progress-bar`);
+    if (a) return { val: parseFloat(a.getAttribute('value')), max: parseFloat(a.getAttribute('aria-valuemax')) };
+    const b = document.querySelector(`${NEW} .ytMusicMiniPlayerProgressBar`);
+    if (b) return { val: parseFloat(b.value), max: parseFloat(b.max) };
+    return { val: NaN, max: NaN };
+  };
   // ── the track clock ────────────────────────────────────────
   // The media element is not a reliable clock: YouTube Music can stitch consecutive
   // songs into one continuous stream, so its currentTime and duration run across
@@ -224,9 +240,7 @@
   PV.time = () => {
     const v = PV.video();
     const vt = v ? v.currentTime : 0;
-    const bar = document.querySelector('ytmusic-player-bar #progress-bar');
-    const max = bar ? parseFloat(bar.getAttribute('aria-valuemax')) : NaN;
-    const val = bar ? parseFloat(bar.getAttribute('value')) : NaN;
+    const { val, max } = barClock();
     if (!isFinite(max) || max <= 0 || !isFinite(val)) {
       return { pos: vt, dur: v && isFinite(v.duration) ? v.duration : 0 };
     }
@@ -245,17 +259,20 @@
     return { pos: Math.max(0, Math.min(max, pos)), dur: max };
   };
 
-  const clickBar = (sel) => {
-    const b = document.querySelector(`ytmusic-player-bar ${sel}`);
+  // clicks the control in whichever bar is on the page
+  const clickBar = (oldSel, newSel) => {
+    const b = document.querySelector(`${OLD} ${oldSel}`) || document.querySelector(`${NEW} ${newSel}`);
     if (b) b.click();
   };
+  const PLAY = ['#play-pause-button', '.ytmusicPlayerControlsPlayPauseButton button'];
+  let newBarVolume = 100;
   PV.player = {
-    prev: () => clickBar('.previous-button'),
-    next: () => clickBar('.next-button'),
-    toggle: () => clickBar('#play-pause-button'),
+    prev: () => clickBar('.previous-button', '.ytmusicPlayerControlsPreviousButton button'),
+    next: () => clickBar('.next-button', '.ytmusicPlayerControlsNextButton button'),
+    toggle: () => clickBar(...PLAY),
     pause: () => {
       const v = PV.video();
-      if (v && !v.paused) clickBar('#play-pause-button');
+      if (v && !v.paused) clickBar(...PLAY);
     },
     // sec is a position within the current track
     seek: (sec) => {
@@ -270,8 +287,17 @@
     },
     // Volume is YouTube Music's own 0–100 slider value, set through the page bridge.
     volume: () => {
-      const s = document.querySelector('ytmusic-player-bar #volume-slider');
-      const n = s ? parseFloat(s.getAttribute('value')) : NaN;
+      const s = document.querySelector(`${OLD} #volume-slider`);
+      let n = s ? parseFloat(s.getAttribute('value')) : NaN;
+      if (!s) {
+        // The new bar parks its slider at 0 while muted, so the last level seen while
+        // unmuted is kept. (The media element's own volume is no guide: YouTube Music
+        // scales it per track to even out loudness.)
+        const input = document.querySelector(`${NEW} .ytMusicMiniPlayerVolumePopup input[type="range"]`);
+        const v = PV.video();
+        if (input && !(v && v.muted)) newBarVolume = parseFloat(input.value);
+        n = input ? newBarVolume : NaN;
+      }
       return Number.isFinite(n) ? n : 100;
     },
     setVolume: (n) => document.dispatchEvent(new CustomEvent('pv:set-volume', { detail: String(n) })),
@@ -279,19 +305,56 @@
       const v = PV.video();
       return !!(v && v.muted);
     },
-    toggleMute: () => clickBar('.right-controls-buttons .volume'),
+    toggleMute: () => clickBar('.right-controls-buttons .volume', '.ytMusicMiniPlayerMuteButton button'),
     liked: () => {
-      const r = document.querySelector('ytmusic-player-bar ytmusic-like-button-renderer');
-      return !!r && r.getAttribute('like-status') === 'LIKE';
+      const r = document.querySelector(`${OLD} ytmusic-like-button-renderer`);
+      if (r) return r.getAttribute('like-status') === 'LIKE';
+      return !!document.querySelector(`${NEW} like-button-view-model button[aria-pressed="true"]`);
     },
-    toggleLike: () => clickBar('ytmusic-like-button-renderer .like button'),
+    toggleLike: () => clickBar('ytmusic-like-button-renderer .like button', 'like-button-view-model button'),
   };
 
   // ── track detection ────────────────────────────────────────
   PV.track = null;
-  const readTrack = () => {
-    const bar = document.querySelector('ytmusic-player-bar');
+  // The new bar: title and cover from its own elements; artist and album from the
+  // page's media-session metadata, which names them cleanly (the byline is one run of
+  // text with nothing to tell an artist from an album).
+  const readNewBar = () => {
+    const bar = document.querySelector(NEW);
     if (!bar) return null;
+    const titleEl = bar.querySelector('.ytmusicTrackInfoTitle');
+    const title = titleEl ? titleEl.textContent.trim() : '';
+    if (!title) return null;
+    let artist = '';
+    let album = '';
+    const meta = navigator.mediaSession && navigator.mediaSession.metadata;
+    if (meta && meta.title === title) {
+      artist = meta.artist || '';
+      album = meta.album || '';
+    }
+    if (!artist) {
+      const by = bar.querySelector('.ytmusicTrackInfoByline');
+      const parts = by ? by.textContent.split('•').map((s) => s.trim()).filter(Boolean) : [];
+      artist = parts[0] || '';
+      if (parts.length > 2 && !/^\d+$/.test(parts[1])) album = parts[1];
+    }
+    const img = bar.querySelector('img.ytmusicTrackInfoThumbnail');
+    return {
+      title,
+      artist,
+      album,
+      art: (img && img.src) || '',
+      duration: PV.time().dur,
+      key: `${artist} — ${title}`.toLowerCase(),
+    };
+  };
+
+  const readTrack = () => {
+    // During an advert the new bar shows the advert's own title. It is not a track:
+    // keep whatever was playing before, so adverts never reach lyrics, stats or alerts.
+    if (document.querySelector('#movie_player.ad-showing')) return null;
+    const bar = document.querySelector(OLD);
+    if (!bar) return readNewBar();
     const titleEl = bar.querySelector('.content-info-wrapper .title');
     const title = titleEl ? titleEl.textContent.trim() : '';
     if (!title) return null;

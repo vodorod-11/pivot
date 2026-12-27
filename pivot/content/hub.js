@@ -197,16 +197,18 @@
             PV.stage.open();
           },
         }, el('span', { class: 'pv-tile-big', text: 'open the stage' }), el('span', { class: 'pv-tile-sub', text: 'alt + n' })),
-        el('button', {
-          class: 'pv-tile pv-tile-btn',
-          type: 'button',
-          onclick: () => {
-            PV.hub.close();
-            PV.mini.toggle();
-          },
-        }, el('span', { class: 'pv-tile-big', text: 'pop-out player' }), el('span', { class: 'pv-tile-sub', text: 'alt + m · stays over other apps' }))
+        PV.mini.supported
+          ? el('button', {
+              class: 'pv-tile pv-tile-btn',
+              type: 'button',
+              onclick: () => {
+                PV.hub.close();
+                PV.mini.toggle();
+              },
+            }, el('span', { class: 'pv-tile-big', text: 'pop-out player' }), el('span', { class: 'pv-tile-sub', text: 'alt + m · stays over other apps' }))
+          : null
       ),
-      toggle('island', 'mini player on other tabs', 'A small pill on your other tabs that opens into the mini player when you point at it. Drag it where you want it; it stays there. It steps aside while the pop-out is open. The first time you turn it on, the browser asks to let Pivot run on other sites; Pivot only draws the pill there and reads nothing from those pages.',
+      toggle('island', 'mini player on other tabs', 'A small pill on your other tabs that opens into the mini player when you point at it. Drag it where you want it; it stays there. The first time you turn it on, the browser asks to let Pivot run on other sites; Pivot only draws the pill there and reads nothing from those pages.',
         () => chrome.runtime.sendMessage({ type: 'pv:pill-on' }, () => void chrome.runtime.lastError)),
       toggle('lyrics', 'lyrics', 'Synced lyrics on the stage and in the mini player, looked up on lrclib.net. Only the track title, artist, album and length are sent.'),
       toggle('visualizer', 'spectrum', 'Bars along the bottom of the stage. Needs the audio studio turned on.'),

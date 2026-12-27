@@ -1324,3 +1324,255 @@ html[data-pivot][data-pv-wave] ytmusic-player-bar #progress-bar.pv-waved .pv-wav
 html[data-pivot][data-pv-wave] ytmusic-player-bar:not([player-fullscreened]) .left-controls .time-info {
   display: none !important;
 }
+
+/* ───────── the newer player bar ─────────
+   YouTube Music is rolling out a second player bar, <ytmusic-miniplayer>, in place of
+   <ytmusic-player-bar> (seen first in Firefox). It gets the same treatment: accent play
+   disc, solid transport glyphs, hearts for like and dislike, and the waveform on its
+   own row. Its shuffle and repeat icons are left as drawn; only their active colour
+   changes, because nothing but a translated label tells "repeat one" from "repeat all". */
+html[data-pivot] ytmusic-miniplayer {
+  background: transparent !important;
+  border: 0 !important;
+
+  & .ytmusicTrackInfoTitle {
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    color: var(--pv-fg) !important;
+  }
+  & .ytmusicTrackInfoByline,
+  & .ytMusicMiniPlayerTimeInfo {
+    color: var(--pv-fg2) !important;
+  }
+  & .ytMusicMiniPlayerTimeInfo {
+    font-variant-numeric: tabular-nums;
+    font-size: 12px !important;
+  }
+  & .ytmusicTrackInfoThumbnailWrapper,
+  & .ytmusicTrackInfoThumbnail {
+    border-radius: var(--pv-r-s) !important;
+  }
+  /* the stock thin progress line (waveform switched off) in the accent */
+  & .ytMusicMiniPlayerProgressBar {
+    --yt-sys-color-baseline--static-brand-red: var(--pv-a1);
+    --yt-sys-color-baseline--static-magenta: var(--pv-a2);
+  }
+
+  /* transport */
+  & .ytmusicPlayerControlsPlayPauseButton button {
+    width: 46px !important;
+    height: 46px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: linear-gradient(135deg, var(--pv-a1), var(--pv-a2)) !important;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--pv-a1) 38%, transparent);
+    color: #fff !important;
+    transition: transform 0.2s var(--pv-ease), box-shadow 0.2s;
+  }
+  & .ytmusicPlayerControlsPlayPauseButton button:hover {
+    transform: scale(1.07);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--pv-a1) 55%, transparent);
+  }
+  & .ytmusicPlayerControlsPlayPauseButton button:active {
+    transform: scale(0.94);
+  }
+  & .ytmusicPlayerControlsPlayPauseButton svg path {
+    d: path('M8 5.14v13.72a1 1 0 0 0 1.52.86l11.1-6.86a1 1 0 0 0 0-1.72L9.52 4.28A1 1 0 0 0 8 5.14Z');
+  }
+  & .ytmusicPlayerControlsPreviousButton button,
+  & .ytmusicPlayerControlsNextButton button {
+    color: var(--pv-fg) !important;
+    opacity: 0.86;
+    transition: opacity 0.12s, transform 0.2s var(--pv-ease);
+  }
+  & .ytmusicPlayerControlsPreviousButton button:hover,
+  & .ytmusicPlayerControlsNextButton button:hover {
+    opacity: 1;
+  }
+  & .ytmusicPlayerControlsPreviousButton button:active,
+  & .ytmusicPlayerControlsNextButton button:active {
+    transform: scale(0.9);
+  }
+  & .ytmusicPlayerControlsNextButton svg path,
+  & .ytmusicPlayerControlsPreviousButton svg path {
+    d: path('M5 6.2v11.6a1 1 0 0 0 1.55.83L15 13.1V18a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1a1 1 0 0 0-1 1v4.9L6.55 5.37A1 1 0 0 0 5 6.2Z');
+  }
+  & .ytmusicPlayerControlsPreviousButton svg path {
+    transform: scaleX(-1);
+    transform-origin: 12px 12px;
+  }
+  & .ytmusicPlayerControlsShuffleButton button,
+  & .ytmusicPlayerControlsRepeatButton button {
+    color: var(--pv-fg3) !important;
+  }
+  & .ytmusicPlayerControlsShuffleButton button[aria-pressed='true'],
+  & .ytmusicPlayerControlsRepeatButton button[aria-pressed='true'] {
+    color: var(--pv-a1) !important;
+  }
+
+  /* speaker */
+  & .ytMusicMiniPlayerMuteButton svg path {
+    d: path('M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z');
+  }
+  & .ytMusicMiniPlayerRightSection > div > button,
+  & .ytMusicMiniPlayerMuteButton button,
+  & .ytMusicMiniPlayerMenuButton button {
+    background: transparent !important;
+    color: var(--pv-fg) !important;
+  }
+  & .ytMusicMiniPlayerRightSection > div > button:hover,
+  & .ytMusicMiniPlayerMuteButton button:hover,
+  & .ytMusicMiniPlayerMenuButton button:hover {
+    background: var(--pv-hover) !important;
+  }
+
+  & .ytMusicMiniPlayerMuteButton .ytSpecButtonShapeNextIcon,
+  & .ytMusicMiniPlayerMenuButton .ytSpecButtonShapeNextIcon {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  /* like and dislike: a heart and a broken heart, marked by colour alone */
+  & like-button-view-model button.ytSpecButtonShapeNextHost,
+  & dislike-button-view-model button.ytSpecButtonShapeNextHost {
+    width: 36px !important;
+    min-width: 0 !important;
+    height: 36px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    color: var(--pv-fg) !important;
+    justify-content: center;
+  }
+  & like-button-view-model button.ytSpecButtonShapeNextHost::after,
+  & dislike-button-view-model button.ytSpecButtonShapeNextHost::before,
+  & dislike-button-view-model button.ytSpecButtonShapeNextHost::after {
+    display: none !important;
+  }
+  & like-button-view-model button.ytSpecButtonShapeNextHost:hover,
+  & dislike-button-view-model button.ytSpecButtonShapeNextHost:hover {
+    background: var(--pv-hover) !important;
+  }
+  & like-button-view-model .ytSpecButtonShapeNextButtonTextContent {
+    display: none !important;
+  }
+  & like-button-view-model .ytSpecButtonShapeNextIcon,
+  & dislike-button-view-model .ytSpecButtonShapeNextIcon,
+  & like-button-view-model yt-icon,
+  & dislike-button-view-model .ytIconWrapperHost {
+    width: 22px !important;
+    height: 22px !important;
+    margin: 0 !important;
+  }
+  & like-button-view-model svg path,
+  & dislike-button-view-model svg path {
+    fill: none !important;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  & like-button-view-model svg path {
+    d: path('M12 20.4C12 20.4 3.6 15.4 3.6 8.9 3.6 6.2 5.7 4.1 8.2 4.1 9.8 4.1 11.2 4.9 12 6.1 12.8 4.9 14.2 4.1 15.8 4.1 18.3 4.1 20.4 6.2 20.4 8.9 20.4 15.4 12 20.4 12 20.4Z');
+  }
+  & dislike-button-view-model svg path {
+    d: path('M12 20.4C12 20.4 3.6 15.4 3.6 8.9 3.6 6.2 5.7 4.1 8.2 4.1 9.8 4.1 11.2 4.9 12 6.1 12.8 4.9 14.2 4.1 15.8 4.1 18.3 4.1 20.4 6.2 20.4 8.9 20.4 15.4 12 20.4 12 20.4ZM12 6.1 10.2 9.6 13.6 11.7 11.3 15.4');
+  }
+  & like-button-view-model button.ytSpecButtonShapeNextHost[aria-pressed='true'] {
+    color: var(--pv-a1) !important;
+  }
+  & like-button-view-model button.ytSpecButtonShapeNextHost[aria-pressed='true'] svg path {
+    fill: url(#pv-icon-grad) var(--pv-a1) !important;
+    stroke: url(#pv-icon-grad) var(--pv-a1);
+  }
+  & dislike-button-view-model button.ytSpecButtonShapeNextHost[aria-pressed='true'] {
+    color: var(--pv-dislike) !important;
+  }
+  & dislike-button-view-model button.ytSpecButtonShapeNextHost[aria-pressed='true'] svg path {
+    fill: var(--pv-dislike) !important;
+    stroke: var(--pv-bg);
+  }
+}
+html[data-pivot][data-pv-playing] ytmusic-miniplayer .ytmusicPlayerControlsPlayPauseButton svg path {
+  d: path('M7 4.5h2.5A1.5 1.5 0 0 1 11 6v12a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 18V6A1.5 1.5 0 0 1 7 4.5Zm7.5 0H17A1.5 1.5 0 0 1 18.5 6v12a1.5 1.5 0 0 1-1.5 1.5h-2.5A1.5 1.5 0 0 1 13 18V6a1.5 1.5 0 0 1 1.5-1.5Z');
+}
+html[data-pivot][data-pv-muted] ytmusic-miniplayer .ytMusicMiniPlayerMuteButton svg path {
+  d: path('M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z');
+}
+html[data-pv-hide-dislike] ytmusic-miniplayer dislike-button-view-model {
+  display: none !important;
+}
+/* the pop-out player needs a kind of window only Chromium browsers have */
+html[data-pv-no-popout] .pv-mini-btn {
+  display: none !important;
+}
+
+/* the waveform on its own row, as in the other bar: the progress input stays in place,
+   invisible, on top of the drawn bars, so clicking and dragging still seek */
+html[data-pivot][data-pv-wave] ytmusic-miniplayer {
+  padding-top: 34px !important;
+}
+html[data-pivot][data-pv-wave] ytmusic-miniplayer .ytMusicMiniPlayerProgressBarWrapper.pv-waved {
+  top: 5px !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%);
+  width: min(860px, 64%) !important;
+  height: 32px !important;
+  overflow: visible !important;
+}
+html[data-pivot][data-pv-wave] ytmusic-miniplayer .pv-waved .ytMusicMiniPlayerProgressBar {
+  position: absolute !important;
+  inset: 0;
+  z-index: 1;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  opacity: 0 !important;
+  cursor: pointer;
+}
+html[data-pivot][data-pv-wave] ytmusic-miniplayer .pv-waved .pv-wave-time {
+  display: block;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--pv-fg2);
+  pointer-events: none;
+}
+html[data-pivot][data-pv-wave] ytmusic-miniplayer .pv-waved .pv-wave-time-a {
+  right: calc(100% + 14px);
+}
+html[data-pivot][data-pv-wave] ytmusic-miniplayer .pv-waved .pv-wave-time-b {
+  left: calc(100% + 14px);
+}
+html[data-pivot][data-pv-wave] ytmusic-miniplayer .ytMusicMiniPlayerTimeInfo {
+  display: none !important;
+}
+/* this bar reports progress several times a second, so the fill moves in short steps */
+html[data-pivot][data-pv-wave] .pv-wave-live .pv-wave-fill,
+html[data-pivot][data-pv-wave] .pv-wave-live .pv-wave-rest {
+  transition: clip-path 0.3s linear;
+}
+html[data-pivot][data-pv-wave] .pv-wave-drag .pv-wave-fill,
+html[data-pivot][data-pv-wave] .pv-wave-drag .pv-wave-rest {
+  transition: none;
+}
+
+/* Firefox has no ::-webkit-scrollbar; it takes thin, tinted scrollbars this way. Kept to
+   Firefox, because setting these in Chromium switches its custom scrollbars off. */
+@supports (-moz-appearance: none) {
+  html[data-pivot] {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--pv-ink), 0.22) transparent;
+  }
+  html[data-pivot] ytmusic-chip-cloud-renderer *,
+  html[data-pivot] ytmusic-carousel *,
+  html[data-pivot] tp-yt-paper-tabs *,
+  html[data-pivot] ytmusic-tabs * {
+    scrollbar-width: none;
+  }
+}

@@ -12,9 +12,20 @@
   });
   document.addEventListener('pv:set-volume', (e) => {
     const n = Math.max(0, Math.min(100, Math.round(Number(e.detail))));
+    if (!Number.isFinite(n)) return;
+    // the long-standing player bar: a Polymer slider
     const slider = document.querySelector('ytmusic-player-bar #volume-slider');
-    if (!slider || !Number.isFinite(n)) return;
-    slider.value = n;
-    slider.dispatchEvent(new CustomEvent('change', { bubbles: true }));
+    if (slider) {
+      slider.value = n;
+      slider.dispatchEvent(new CustomEvent('change', { bubbles: true }));
+      return;
+    }
+    // the newer player bar: a plain range input, which only notices typed-in values
+    // when they are set through the native setter and announced with input events
+    const input = document.querySelector('ytmusic-miniplayer .ytMusicMiniPlayerVolumePopup input[type="range"]');
+    if (!input) return;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, String(n));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
   });
 })();

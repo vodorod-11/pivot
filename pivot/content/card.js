@@ -97,6 +97,10 @@
       background: linear-gradient(90deg, var(--a1), var(--a2)) no-repeat left / var(--fill, 0%) 100%, rgba(255, 255, 255, 0.22);
     }
     .pvc-range::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; margin-top: -4px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+    /* Firefox names the same parts differently */
+    .pvc-range::-moz-range-track { height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.22); }
+    .pvc-range::-moz-range-progress { height: 5px; border-radius: 99px; background: linear-gradient(90deg, var(--a1), var(--a2)); }
+    .pvc-range::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
     .pvc-range:focus-visible { outline: 2px solid var(--a1); outline-offset: 2px; border-radius: 99px; }
 
     /* the mini window: fills the window; when it is made taller the cover takes the space */

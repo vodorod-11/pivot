@@ -28,9 +28,10 @@ async function findLyrics(q) {
 
 // The pill on other tabs reads the now-playing state from in-memory session storage.
 // Content scripts may only use that storage once the worker has opened it to them.
-const sessionOpen = chrome.storage.session
-  .setAccessLevel({ accessLevel: 'TRUSTED_AND_UNTRUSTED_CONTEXTS' })
-  .catch(() => {});
+// (Firefox has no setAccessLevel; there now.js and island.js fall back to local storage.)
+const sessionOpen = chrome.storage.session.setAccessLevel
+  ? chrome.storage.session.setAccessLevel({ accessLevel: 'TRUSTED_AND_UNTRUSTED_CONTEXTS' }).catch(() => {})
+  : Promise.resolve();
 
 async function focusMusicTab() {
   const tabs = await chrome.tabs.query({ url: 'https://music.youtube.com/*' });
@@ -137,3 +138,11 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 chrome.runtime.onInstalled.addListener(syncPill);
 chrome.runtime.onStartup.addListener(syncPill);
+
+// Where the now-playing state has to live in local storage (Firefox), nothing clears it
+// when the browser closes, so a stale copy is dropped at the next start.
+const dropStaleState = () => {
+  if (!chrome.storage.session.setAccessLevel) chrome.storage.local.remove(['pv_now', 'pv_cmd']).catch(() => {});
+};
+chrome.runtime.onInstalled.addListener(dropStaleState);
+chrome.runtime.onStartup.addListener(dropStaleState);

@@ -1049,3 +1049,54 @@ html[data-pivot][data-pv-theme='light'] .pv-bar-btn.pv-ui {
   background: var(--pv-ui-fg);
   box-shadow: 0 0 0 3px var(--pv-ui-bg);
 }
+
+/* ───────── Firefox ─────────
+   Firefox styles range inputs through its own pseudo-elements. These repeat the slider
+   looks above for it; they cannot share a rule with the -webkit- ones, because a
+   selector a browser does not know drops the whole rule. */
+.pv-slider::-moz-range-track {
+  height: 6px;
+  border-radius: var(--pv-r-pill, 999px);
+  background: var(--pv-ui-bg3);
+}
+.pv-slider::-moz-range-progress {
+  height: 6px;
+  border-radius: var(--pv-r-pill, 999px);
+  background: var(--pv-ui-grad);
+}
+.pv-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  background: #fff;
+  border: 0;
+  border-radius: var(--pv-r-pill, 999px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+.pv-eq-slider::-moz-range-track {
+  width: 6px;
+  height: 100%;
+  background: var(--pv-ui-bg3);
+}
+.pv-eq-slider::-moz-range-progress {
+  background: transparent;
+}
+.pv-eq-slider::-moz-range-thumb {
+  width: 22px;
+  height: 12px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--pv-ui-a1), var(--pv-ui-a2));
+}
+.pv-ws .pv-slider::-moz-range-track {
+  height: 24px;
+  background: transparent;
+}
+.pv-ws .pv-slider::-moz-range-progress {
+  background: transparent;
+}
+.pv-ws .pv-slider::-moz-range-thumb {
+  width: 6px;
+  height: 24px;
+  border-radius: 3px;
+  background: var(--pv-ui-fg);
+  box-shadow: 0 0 0 3px var(--pv-ui-bg);
+}

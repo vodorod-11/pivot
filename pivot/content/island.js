@@ -9,11 +9,18 @@
   if (window.top !== window || !globalThis.PVCard || !globalThis.chrome || !chrome.storage) return;
   if (globalThis.__pvIsland) return; // already running in this tab
   globalThis.__pvIsland = true;
+  // A copy of this script from before the extension was updated or reloaded cannot be
+  // reached any more, but the pill it drew is still on the page: clear it away.
+  for (const stale of document.querySelectorAll('[data-pivot-island]')) stale.remove();
 
   const NOW = 'pv_now';
   const CMD = 'pv_cmd';
   const SETTINGS = 'pv_settings';
   const POS = 'pv_island_pos';
+  // where YouTube Music's tab shares what is playing: session storage in Chromium,
+  // local storage in Firefox, which keeps session storage away from page scripts
+  const AREA = chrome.storage.session ? 'session' : 'local';
+  const shared = chrome.storage[AREA];
   const EDGE = 8; // gap kept from the window edge, px
   const HALF = 200; // half the expanded width, px
 
@@ -88,7 +95,7 @@
   };
 
   const send = (cmd, value) =>
-    guard(() => chrome.storage.session.set({ [CMD]: { id: Math.random().toString(36).slice(2), at: Date.now(), cmd, value } }));
+    guard(() => shared.set({ [CMD]: { id: Math.random().toString(36).slice(2), at: Date.now(), cmd, value } }));
 
   const place = () => {
     if (!isl) return;
@@ -254,13 +261,13 @@
     const local = await chrome.storage.local.get([SETTINGS, POS]);
     enabled = !local[SETTINGS] || local[SETTINGS].island !== false;
     if (local[POS] && typeof local[POS].x === 'number') pos = local[POS];
-    const session = await chrome.storage.session.get(NOW);
+    const session = await shared.get(NOW);
     state = session[NOW] || null;
     render();
 
     chrome.storage.onChanged.addListener((changes, area) => {
       guard(() => {
-        if (area === 'session' && changes[NOW]) {
+        if (area === AREA && changes[NOW]) {
           state = changes[NOW].newValue || null;
           render();
         }

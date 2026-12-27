@@ -1,6 +1,6 @@
 # Pivot privacy policy
 
-Last updated: 27 December 2026
+Last updated: 27 December 2026 (version 1.0.1)
 
 Pivot is a browser extension that restyles YouTube Music and adds listening tools. It has
 no account, no server of its own, no analytics and no advertising. Nothing is sold or
@@ -14,8 +14,10 @@ shared with anyone.
   tracks you play in YouTube Music, used to draw the stats page. You can clear them from
   that page, and turning the switch off stops recording.
 - **What is playing right now** (title, artist, a small copy of the cover, position,
-  volume), held in the browser's temporary session storage so the mini player can show
-  it. It is erased when the browser closes.
+  volume), shared with the mini-player pill while that is switched on. In Chromium
+  browsers it is held in temporary session storage and erased when the browser closes.
+  Firefox keeps that storage away from page scripts, so there it is held in the
+  extension's local storage and erased the next time Firefox starts.
 
 All of this is kept in the browser's extension storage on your computer. Removing the
 extension deletes it.

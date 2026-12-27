@@ -105,3 +105,49 @@ use, no creditworthiness use).
 ## Distribution tab
 
 Free, all regions, public.
+
+# Firefox Add-ons (addons.mozilla.org) listing
+
+The same package as the Chrome Web Store: `dist/pivot-<version>.zip`. The code is plain
+JavaScript and CSS with no build step, so no separate source upload is needed; if asked,
+answer "No" to "Do you use any of the following: code generators, minifiers, bundlers".
+
+**Name:** Pivot — Metro skin & tools for YouTube Music
+
+**Summary** (250 characters at most):
+A modern Metro UI skin for YouTube Music with a now-playing stage, synced lyrics, a mini
+player on your other tabs, playlist tools, an equaliser and listening stats.
+
+**Description:** the Chrome description above, with the "Pop-out player" line removed
+(Firefox does not let an extension draw in that window, so Pivot hides it there).
+
+**Categories:** Appearance; Photos, Music & Videos
+
+**Homepage:** https://github.com/vodorod-11/pivot
+
+**Support site:** https://github.com/vodorod-11/pivot/issues
+
+**Licence:** MIT
+
+**Privacy policy:** paste the text of `PRIVACY.md`, or link to
+https://github.com/vodorod-11/pivot/blob/main/PRIVACY.md
+
+**Data collection** (declared in the manifest, shown by Firefox at install): "website
+content". The one thing sent is the playing track's title, artist, album and length, to
+lrclib.net, to fetch lyrics.
+
+**Notes for reviewers:**
+
+Pivot restyles music.youtube.com and adds listening tools. No account is needed to test:
+open https://music.youtube.com and play any song.
+
+- All code is in the package, unminified. No remote code, no analytics.
+- Network: only https://lrclib.net/api (lyrics lookup from the background script).
+- `content/bridge.js` runs in the page world. It handles two events only: seeking through
+  the page's own player, and setting the page's own volume slider.
+- `scripting` and the optional `http://*/*`, `https://*/*` access are used only for the
+  optional "mini player on other tabs": the hub switch opens `popup/allow.html`, which
+  calls `permissions.request`; `background.js` then registers `content/island.js`, which
+  draws a small pill in a closed shadow root and reads nothing from the page. Turning the
+  switch off unregisters it.
+- `background.service_worker` is there for Chromium; Firefox uses `background.scripts`.

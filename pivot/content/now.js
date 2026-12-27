@@ -6,7 +6,13 @@
   const PV = globalThis.PV;
   const NOW = 'pv_now';
   const CMD = 'pv_cmd';
-  const canShare = typeof chrome !== 'undefined' && !!(chrome.storage && chrome.storage.session && chrome.runtime && chrome.runtime.id);
+  const hasExt = typeof chrome !== 'undefined' && !!(chrome.storage && chrome.runtime && chrome.runtime.id);
+  // Chromium shares through in-memory session storage. Firefox does not open that to
+  // page scripts, so there the state goes through local storage instead, which the
+  // background script empties when the browser starts.
+  const AREA = hasExt && chrome.storage.session ? 'session' : 'local';
+  const store = hasExt ? chrome.storage[AREA] : null;
+  const canShare = !!store;
 
   let lyr = null; // synced lyrics of the current track
   let lyrKey = '';
@@ -71,11 +77,11 @@
     try {
       if (PV.settings.island && state) {
         await wake();
-        await chrome.storage.session.set({ [NOW]: state });
+        await store.set({ [NOW]: state });
         shared = true;
       } else if (shared) {
         shared = false;
-        await chrome.storage.session.remove(NOW);
+        await store.remove(NOW);
       }
     } catch (e) {
       woke = null; // wake the background worker again on the next update
@@ -218,13 +224,13 @@
       }, 1000);
       if (canShare) {
         chrome.storage.onChanged.addListener((changes, area) => {
-          if (area !== 'session' || !changes[CMD] || !changes[CMD].newValue) return;
+          if (area !== AREA || !changes[CMD] || !changes[CMD].newValue) return;
           const c = changes[CMD].newValue;
           if (Date.now() - c.at < 4000) PV.now.exec(c.cmd, c.value);
         });
         addEventListener('pagehide', () => {
           try {
-            chrome.storage.session.remove(NOW);
+            store.remove(NOW);
           } catch (e) {
             /* nothing to clean up */
           }

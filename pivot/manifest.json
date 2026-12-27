@@ -2,9 +2,16 @@
   "manifest_version": 3,
   "name": "Pivot — Metro skin & tools for YouTube Music",
   "short_name": "Pivot",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A modern Metro UI skin for YouTube Music with a now-playing stage, synced lyrics, mini player, playlist tools, equaliser and stats.",
-  "minimum_chrome_version": "120",
+  "minimum_chrome_version": "121",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "pivot@vodorod-11.github.io",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["websiteContent"] }
+    }
+  },
   "icons": {
     "16": "icons/16.png",
     "32": "icons/32.png",
@@ -16,7 +23,8 @@
     "default_title": "Pivot"
   },
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
   },
   "permissions": ["storage", "notifications", "scripting"],
   "host_permissions": ["https://music.youtube.com/*", "https://lrclib.net/*"],

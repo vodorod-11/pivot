@@ -5,19 +5,30 @@ modernised Metro: big lowercase type, pivots and one bold magenta-to-orange acce
 with soft corners, depth, glass bars and colour that glows through. It also adds a set of
 listening tools on top.
 
-Works in Chromium browsers (Vivaldi, Chrome, Edge, Brave), version 120 or newer.
+Works in Chromium browsers (Vivaldi, Chrome, Edge, Brave) from version 121, and in Firefox
+from version 140. One folder and one manifest serve both.
 
 ![Home page with the Pivot skin](store/screenshots/1-home.png)
 
 ## Install
 
-From the Chrome Web Store (once the listing is live), or unpacked from this repository:
+From the Chrome Web Store or Firefox Add-ons (once the listings are live), or straight from
+this repository:
+
+**Chromium browsers**
 
 1. Download or clone the repository.
 2. Open the extensions page: `vivaldi://extensions`, `chrome://extensions` or `edge://extensions`.
 3. Turn on **Developer mode**.
 4. Click **Load unpacked** and pick the `pivot` folder.
 5. Open or reload YouTube Music.
+
+**Firefox**
+
+1. Download or clone the repository.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on** and pick `pivot/manifest.json`.
+4. Open or reload YouTube Music. A temporary add-on is removed when Firefox closes.
 
 If another YouTube Music extension that restyles the page or processes audio is running
 (SuperMusic, Velvetone, …), turn it off for YouTube Music first. Two skins fight over the
@@ -50,7 +61,8 @@ same elements, and only one extension can own the player's audio at a time.
 - **Pop-out player** (button in the player bar, or `Alt+M`): the same card in an always-on-top
   window that stays over other apps, with like, seek and volume. The browser puts its own title
   bar on this window and decides where it opens. The pill hides while the pop-out is open, so
-  there is only ever one mini player on screen.
+  there is only ever one mini player on screen. Chromium browsers only: Firefox does not let an
+  extension draw in that kind of window, so the button is hidden there.
 
 **Now-playing stage** (button in the player bar, or `Alt+N`)
 - Full-screen view with the artist name in giant type, a cover mosaic, and transport controls.
@@ -70,6 +82,13 @@ same elements, and only one extension can own the player's audio at a time.
 
 Open everything from the **pivot** button at the top right of YouTube Music, `Alt+P`,
 or the toolbar popup.
+
+## YouTube Music's two player bars
+
+YouTube Music is trying out a new player bar on some visitors (transport in the middle, time
+on the right) alongside the long-standing one. Which one you get is YouTube's choice and can
+change. Pivot supports both: waveform, transport, hearts, the stage and the mini player work
+the same on either. On the new bar the shuffle and repeat icons keep YouTube's own drawing.
 
 ## Privacy
 

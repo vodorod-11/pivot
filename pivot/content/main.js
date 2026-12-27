@@ -167,15 +167,18 @@
     { sel: 'ytmusic-player-bar #progress-bar', kind: 'waveform', height: 24, pitch: 6, bar: 2.5, glide: true },
     { sel: 'ytmusic-player-bar #volume-slider', kind: 'ramp', height: 16, pitch: 5, bar: 2.5, glide: false },
     { sel: 'ytmusic-player-bar #expand-volume-slider', kind: 'ramp', height: 16, pitch: 5, bar: 2.5, glide: false },
+    // the newer player bar: its progress is a plain range input inside a wrapper
+    { sel: 'ytmusic-miniplayer .ytMusicMiniPlayerProgressBarWrapper', kind: 'waveform', height: 24, pitch: 6, bar: 2.5, glide: true, range: true },
   ];
-  const waveState = new Map(); // slider host -> { draw }
+  const waveState = new Map(); // slider host -> { draw, times, sync }
   const mountWave = () => {
     for (const w of WAVES) {
       const host = document.querySelector(w.sel);
       if (!host || waveState.has(host)) continue;
-      const track = host.querySelector('.bar-container');
-      const knob = host.querySelector('#sliderKnob');
-      if (!track || !knob) continue;
+      const input = w.range ? host.querySelector('input[type="range"]') : null;
+      const track = w.range ? host : host.querySelector('.bar-container');
+      const knob = w.range ? null : host.querySelector('#sliderKnob');
+      if (!track || !(knob || input)) continue;
       const rest = el('div', { class: 'pv-wave-rest', 'aria-hidden': 'true' });
       const fill = el('div', { class: 'pv-wave-fill', 'aria-hidden': 'true' });
       track.append(rest, fill);
@@ -195,12 +198,36 @@
         rest.replaceChildren(PV.barSvg(shape));
         fill.replaceChildren(PV.barSvg({ ...shape, paint: 'url(#pv-line-grad)' }));
       };
-      // the slider moves its knob with an inline "left: N%"; mirror that as a fraction
-      const sync = () => {
-        const pct = parseFloat(knob.style.left);
-        track.style.setProperty('--pv-p', String(Number.isFinite(pct) ? Math.max(0, Math.min(100, pct)) / 100 : 0));
-      };
-      new MutationObserver(sync).observe(knob, { attributes: true, attributeFilter: ['style'] });
+      let sync;
+      if (input) {
+        // the range input holds whole seconds; the track clock adds the fraction, so
+        // the fill can be moved a little on every time event instead of once a second
+        let dragging = false;
+        sync = () => {
+          const max = parseFloat(input.max);
+          const pos = dragging ? parseFloat(input.value) : PV.time().pos;
+          track.style.setProperty('--pv-p', String(max > 0 && Number.isFinite(pos) ? Math.max(0, Math.min(1, pos / max)) : 0));
+        };
+        input.addEventListener('input', () => {
+          dragging = true;
+          track.classList.add('pv-wave-drag');
+          sync();
+        });
+        const release = () => {
+          dragging = false;
+          track.classList.remove('pv-wave-drag');
+        };
+        input.addEventListener('change', release);
+        input.addEventListener('pointerup', release);
+        track.classList.add('pv-wave-live');
+      } else {
+        // the slider moves its knob with an inline "left: N%"; mirror that as a fraction
+        sync = () => {
+          const pct = parseFloat(knob.style.left);
+          track.style.setProperty('--pv-p', String(Number.isFinite(pct) ? Math.max(0, Math.min(100, pct)) / 100 : 0));
+        };
+        new MutationObserver(sync).observe(knob, { attributes: true, attributeFilter: ['style'] });
+      }
       new ResizeObserver(() => PV.safe('wave.draw', draw)).observe(track);
       sync();
       draw();
@@ -211,7 +238,7 @@
         host.append(...times);
       }
       host.classList.add('pv-waved');
-      waveState.set(host, { draw, times });
+      waveState.set(host, { draw, times, sync: input ? sync : null });
     }
   };
   // a new song gets its own waveform
@@ -219,6 +246,7 @@
   const waveClock = () => {
     const { pos, dur } = PV.time();
     waveState.forEach((s) => {
+      if (s.sync) s.sync();
       if (!s.times) return;
       const a = PV.fmtTime(pos);
       const b = PV.fmtTime(dur);
@@ -277,12 +305,18 @@
     if (nav && !nav.querySelector('.pv-nav-btn')) {
       nav.prepend(el('button', { class: 'pv-nav-btn pv-ui', type: 'button', title: 'Pivot settings (Alt+P)', onclick: () => PV.hub.toggle(), text: 'pivot' }));
     }
+    const barButtons = () => [
+      el('button', { class: 'pv-bar-btn pv-ui', type: 'button', title: 'Now playing (Alt+N)', 'aria-label': 'Open the now-playing stage', onclick: () => PV.stage.toggle() }, svg(ICONS.stage, 22)),
+      el('button', { class: 'pv-bar-btn pv-ui pv-mini-btn', type: 'button', title: 'Pop-out player (Alt+M)', 'aria-label': 'Open the pop-out player', onclick: () => PV.mini.toggle() }, svg(ICONS.mini, 22)),
+    ];
     const bar = document.querySelector('ytmusic-player-bar .right-controls-buttons');
-    if (bar && !bar.querySelector('.pv-bar-btn')) {
-      bar.prepend(
-        el('button', { class: 'pv-bar-btn pv-ui', type: 'button', title: 'Now playing (Alt+N)', 'aria-label': 'Open the now-playing stage', onclick: () => PV.stage.toggle() }, svg(ICONS.stage, 22)),
-        el('button', { class: 'pv-bar-btn pv-ui pv-mini-btn', type: 'button', title: 'Pop-out player (Alt+M)', 'aria-label': 'Open the pop-out player', onclick: () => PV.mini.toggle() }, svg(ICONS.mini, 22))
-      );
+    if (bar && !bar.querySelector('.pv-bar-btn')) bar.prepend(...barButtons());
+    // the newer player bar: next to its volume button
+    const newBar = document.querySelector('ytmusic-miniplayer .ytMusicMiniPlayerRightSection');
+    if (newBar && !newBar.querySelector('.pv-bar-btn')) {
+      const volume = newBar.querySelector('.ytMusicMiniPlayerVolumeWrapper');
+      if (volume) volume.before(...barButtons());
+      else newBar.append(...barButtons());
     }
     // Mark the sidebar "Upgrade" entry so the hide-upgrade option can remove it.
     for (const entry of document.querySelectorAll('ytmusic-guide-entry-renderer:not(.pv-seen)')) {
@@ -310,7 +344,7 @@
     const k = e.code;
     if (k === 'KeyP') PV.hub.toggle();
     else if (k === 'KeyN') PV.stage.toggle();
-    else if (k === 'KeyM') PV.mini.toggle();
+    else if (k === 'KeyM' && PV.mini.supported) PV.mini.toggle();
     else return;
     e.preventDefault();
     e.stopPropagation();
@@ -360,6 +394,7 @@
     updateAccent();
     PV.safe('favicon', updateFavicon);
 
+    document.documentElement.toggleAttribute('data-pv-no-popout', !PV.mini.supported);
     mountButtons();
     setInterval(() => {
       PV.safe('main.tick', () => {

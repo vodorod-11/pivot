@@ -19,13 +19,16 @@
 
   PV.mini = {
     error: null,
+    // Chromium only. Firefox has this kind of window too, but does not let an extension's
+    // page script reach the document inside it, so there is nothing to draw the card on.
+    supported: 'documentPictureInPicture' in window && !navigator.userAgent.includes('Firefox/'),
     get isOpen() {
       return !!win;
     },
     async open() {
       if (win) return;
       PV.mini.error = null;
-      const api = globalThis.documentPictureInPicture;
+      const api = PV.mini.supported ? globalThis.documentPictureInPicture : null;
       if (!api) {
         PV.mini.error = 'This browser has no picture-in-picture window for pages.';
         return;
@@ -37,8 +40,21 @@
         PV.mini.error = 'The browser would not open the pop-out window.';
         return;
       }
-      const doc = win.document;
-      doc.title = 'Pivot mini player';
+      let doc;
+      try {
+        doc = win.document;
+        doc.title = 'Pivot mini player';
+      } catch (e) {
+        // a window we cannot draw in is no use: close it instead of leaving it empty
+        try {
+          win.close();
+        } catch (e2) {
+          /* already gone */
+        }
+        win = null;
+        PV.mini.error = 'The browser would not let Pivot use the pop-out window.';
+        return;
+      }
       PVCard.installStyles(doc, doc, PVCard.CSS + CSS);
       card = PVCard.create(doc, (cmd, value) => PV.now.exec(cmd, value), {
         window: true,
