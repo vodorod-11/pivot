@@ -12,8 +12,11 @@ from version 140. One folder and one manifest serve both.
 
 ## Install
 
-From the Chrome Web Store or Firefox Add-ons (once the listings are live), or straight from
-this repository:
+**[Get Pivot from the Chrome Web Store](https://chromewebstore.google.com/detail/jdaokhfchpcbimehnpnmmlfinmehmmdo)**
+for Chrome, Vivaldi, Edge, Brave and other Chromium browsers. The Firefox Add-ons listing is
+in review.
+
+Or load it straight from this repository:
 
 **Chromium browsers**
 
