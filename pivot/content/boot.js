@@ -22,6 +22,7 @@
     hideCast: false,
     hideUpgrade: true,
     hideDislike: false,
+    hidePreview: true, // the cover that floats in the corner while the player page is closed
     notify: false,
     shortcuts: true,
     stats: true,
@@ -75,6 +76,7 @@
     flag('data-pv-hide-cast', s.hideCast);
     flag('data-pv-hide-upgrade', s.hideUpgrade);
     flag('data-pv-hide-dislike', s.hideDislike);
+    flag('data-pv-hide-preview', s.hidePreview);
     const pair = (s.dynamicAccent && PV.dynamicPair) || PV.ACCENTS[s.accent] || PV.ACCENTS.magenta;
     root.style.setProperty('--pv-a1', pair[0]);
     root.style.setProperty('--pv-a2', pair[1]);

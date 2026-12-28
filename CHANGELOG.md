@@ -1,0 +1,37 @@
+﻿# Changelog
+
+Each version here matches a release on GitHub with the same zip that goes to the
+Chrome Web Store and Firefox Add-ons.
+
+## 1.0.2 (2026-12-28)
+
+**Player bar**
+- New layout in the pattern Spotify and Apple Music use: the track on the left, the
+  transport centred over the waveform, the tools on the right. The centre block is at most
+  722px wide and the gaps either side of it are always equal.
+- Shuffle and repeat sit beside previous and next.
+- The volume slider sits beside the speaker at a fixed, small size, always showing.
+- While a track buffers, the play button and the queue's playing marker show a white spinner
+  on the accent disc. Before, the spinner was red on the accent and all but invisible.
+- The bar is 92px tall instead of 104px.
+
+**Other**
+- The cover that floats in the corner while the player page is closed is hidden. "hide the
+  floating cover" in the hub's tweaks brings it back.
+- A pill hidden with "Hide on this tab" comes back when the music is started again after a
+  pause. Before, it stayed hidden until the tab was reloaded.
+
+## 1.0.1 (2026-12-27)
+
+- Support for YouTube Music's new player bar, which some visitors get in place of the old
+  one: waveform, transport, hearts, the stage and the mini player work on either.
+- Firefox 140 and later, from the same package. The pop-out player is Chromium only.
+- Adverts are no longer treated as tracks in the stage, lyrics, stats and alerts.
+- Tabs that were open while the extension updated no longer keep a dead pill beside the
+  new one.
+
+## 1.0.0 (2026-12-27)
+
+First release: the Metro skin, now-playing stage with synced lyrics, mini player pill on
+other tabs, pop-out player, playlist tools, equaliser, listening stats, sleep timer and
+song change alerts.

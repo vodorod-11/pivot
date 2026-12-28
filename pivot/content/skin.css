@@ -429,6 +429,12 @@ html[data-pivot] {
     --ytmusic-play-button-background-color: var(--pv-a1) !important;
     --ytmusic-play-button-active-background-color: var(--pv-a1) !important;
     --ytmusic-play-button-icon-color: #fff !important;
+    /* while a track loads the disc shows a spinner; stock draws it red, which vanishes on the accent */
+    --paper-spinner-color: #fff !important;
+  }
+  & ytmusic-play-button-renderer .loading-indicator {
+    --paper-spinner-color: #fff !important;
+    --paper-spinner-stroke-width: 2.5px;
   }
   & ytmusic-two-row-item-renderer ytmusic-play-button-renderer .content-wrapper,
   & ytmusic-responsive-header-renderer ytmusic-play-button-renderer .content-wrapper,
@@ -740,6 +746,25 @@ html[data-pivot] {
     }
     & #play-pause-button svg path {
       d: path('M8 5.14v13.72a1 1 0 0 0 1.52.86l11.1-6.86a1 1 0 0 0 0-1.72L9.52 4.28A1 1 0 0 0 8 5.14Z');
+    }
+    /* While a track buffers YouTube Music swaps the play button for a small grey spinner.
+       It gets the same disc, so the transport does not lose its centre piece. */
+    & .spinner-container {
+      width: 46px !important;
+      height: 46px !important;
+      margin: 0 12px !important;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pv-a1), var(--pv-a2));
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--pv-a1) 38%, transparent);
+      align-items: center;
+      justify-content: center;
+    }
+    & .play-pause-button-spinner {
+      --paper-spinner-color: #fff !important;
+      --paper-spinner-stroke-width: 2.5px;
+      width: 20px !important;
+      height: 20px !important;
+      margin: 0 !important;
     }
     & .previous-button,
     & .next-button {
@@ -1075,6 +1100,13 @@ html[data-pv-hide-upgrade] .pv-upgrade-entry {
 html[data-pv-hide-dislike] ytmusic-like-button-renderer .dislike {
   display: none !important;
 }
+/* The cover (or video) that floats in the corner while the player page is closed. The
+   arrow in the player bar already brings the page back. Hidden rather than removed,
+   so the player keeps its size and nothing has to be rebuilt when the page reopens. */
+html[data-pv-hide-preview] ytmusic-player[player-ui-state='MINIPLAYER'] {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
 
 /* light theme: the few places YouTube Music hard-codes white */
 html[data-pivot][data-pv-theme='light'] {
@@ -1264,18 +1296,90 @@ html[data-pivot] ytmusic-browse-response:not([page-type]) .background-gradient {
   background-image: none !important;
 }
 
-/* ───────── the waveform gets its own row ─────────
-   Stock YouTube Music runs the progress bar along the top edge of the player bar, the
-   full width of the window. Tall waveform bars there spill over whatever is scrolling
-   behind. Instead the player bar grows by one row and the waveform sits inside it,
-   centred and no wider than it needs to be. */
+/* ───────── the player bar: track, transport over waveform, tools ─────────
+   Stock YouTube Music puts the transport on the left, the track in the middle and the
+   tools on the right, with the progress bar along the top edge, the full width of the
+   window. That leaves wide gaps, and tall waveform bars on the edge spill over whatever
+   is scrolling behind. Pivot uses the arrangement Spotify and Apple Music settled on,
+   with their proportions: the track packed on the left, the tools packed on the right,
+   and between them a block no wider than 722px holding the transport with the waveform
+   and its times right under it. The track column has a fixed width and the tools take
+   what they need, so the two gaps either side of the centre block are always equal,
+   whatever is playing. main.js moves YouTube Music's shuffle and repeat buttons in
+   beside previous and next. */
+html[data-pivot] ytmusic-player-bar:not([player-fullscreened]) {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+  grid-template-areas: 'middle start end' !important;
+}
 html[data-pivot][data-pv-wave]:not(.inactive-player) {
-  --ytmusic-player-bar-height: 104px !important;
+  --ytmusic-player-bar-height: 92px !important;
 }
 html[data-pivot][data-pv-wave] ytmusic-player-bar:not([player-fullscreened]) {
-  grid-template-rows: 34px 1fr !important;
-  grid-template-areas: 'wave wave wave' 'start middle end' !important;
+  grid-template-columns: clamp(220px, 30vw, 370px) minmax(12px, 1fr) minmax(0, 722px) minmax(12px, 1fr) auto !important;
+  grid-template-rows: 40px 26px !important;
+  row-gap: 8px;
+  grid-template-areas: 'middle . start . end' 'middle . wave . end' !important;
+  align-content: center;
 }
+
+/* left: the track. The title takes whatever the column has left, so the hearts and the
+   menu always end at the column's edge and the gap after them never changes. */
+html[data-pivot] ytmusic-player-bar:not([player-fullscreened]) .middle-controls {
+  justify-content: flex-start !important;
+  padding: 0 0 0 16px;
+}
+html[data-pivot] ytmusic-player-bar:not([player-fullscreened]) .middle-controls .content-info-wrapper {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* without the waveform the track column is as wide as the window allows, so the title
+   keeps to its own width there and the hearts stay beside it */
+html[data-pivot]:not([data-pv-wave]) ytmusic-player-bar:not([player-fullscreened]) .middle-controls .content-info-wrapper {
+  flex: 0 1 auto;
+}
+html[data-pivot] ytmusic-player-bar:not([player-fullscreened]) .middle-controls .menu {
+  margin: 0 0 0 4px !important;
+}
+html[data-pivot][data-pv-wave] ytmusic-player-bar:not([player-fullscreened]) .thumbnail-image-wrapper,
+html[data-pivot][data-pv-wave] ytmusic-player-bar:not([player-fullscreened]) .thumbnail-image-wrapper .image {
+  width: 52px !important;
+  height: 52px !important;
+}
+
+/* centre: the transport. YouTube Music sets the same inline width on the two outer
+   groups to keep the track centred between them; here each takes only what it needs. */
+html[data-pivot] ytmusic-player-bar:not([player-fullscreened]) .left-controls,
+html[data-pivot] ytmusic-player-bar:not([player-fullscreened]) .right-controls {
+  width: auto !important;
+}
+html[data-pivot] ytmusic-player-bar:not([player-fullscreened]) .left-controls {
+  justify-self: center;
+}
+html[data-pivot] ytmusic-player-bar:not([player-fullscreened]) .left-controls .time-info {
+  white-space: nowrap;
+}
+/* even gaps on both sides of every button, so play is the middle of the group */
+html[data-pivot] ytmusic-player-bar:not([player-fullscreened]) .left-controls-buttons > yt-icon-button {
+  margin: 0 6px !important;
+}
+html[data-pivot] ytmusic-player-bar:not([player-fullscreened]) .left-controls-buttons > #play-pause-button {
+  margin: 0 12px !important;
+}
+html[data-pivot] ytmusic-player-bar:not([player-fullscreened]) .left-controls-buttons > .shuffle,
+html[data-pivot] ytmusic-player-bar:not([player-fullscreened]) .left-controls-buttons > .repeat {
+  display: block !important;
+}
+html[data-pivot][data-pv-wave] ytmusic-player-bar:not([player-fullscreened]) .spinner-container,
+html[data-pivot][data-pv-wave] ytmusic-player-bar:not([player-fullscreened]) #play-pause-button {
+  width: 40px !important;
+  height: 40px !important;
+}
+html[data-pivot][data-pv-wave] ytmusic-player-bar:not([player-fullscreened]) #play-pause-button yt-icon {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+/* centre, second row: the waveform between its two times */
 html[data-pivot][data-pv-wave] ytmusic-player-bar:not([player-fullscreened]) #progress-bar.pv-waved {
   grid-area: wave;
   position: relative !important;
@@ -1283,30 +1387,33 @@ html[data-pivot][data-pv-wave] ytmusic-player-bar:not([player-fullscreened]) #pr
   left: auto !important;
   bottom: auto !important;
   transform: none !important;
-  display: block !important;
-  width: min(860px, 64%) !important;
-  height: 32px !important;
-  margin: 4px 0 0 !important;
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100% !important;
+  min-width: 0;
+  height: 26px !important;
+  margin: 0 !important;
   padding: 0 !important;
-  justify-self: center;
   align-self: center;
+  overflow: visible !important;
 }
 html[data-pivot][data-pv-wave] ytmusic-player-bar:not([player-fullscreened]) #progress-bar.pv-waved #sliderContainer {
-  width: 100% !important;
-  height: 32px !important;
+  order: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto !important;
+  height: 26px !important;
   margin: 0 !important;
 }
 .pv-wave-time {
   display: none;
 }
-html[data-pivot][data-pv-wave] ytmusic-player-bar:not([player-fullscreened]) #progress-bar.pv-waved {
-  overflow: visible !important;
-}
 html[data-pivot][data-pv-wave] ytmusic-player-bar:not([player-fullscreened]) #progress-bar.pv-waved .pv-wave-time {
   display: block;
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
+  flex: none;
+  min-width: 30px;
   font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -1315,21 +1422,98 @@ html[data-pivot][data-pv-wave] ytmusic-player-bar:not([player-fullscreened]) #pr
   pointer-events: none;
 }
 html[data-pivot][data-pv-wave] ytmusic-player-bar #progress-bar.pv-waved .pv-wave-time-a {
-  right: calc(100% + 14px);
+  order: 0;
+  text-align: right;
 }
 html[data-pivot][data-pv-wave] ytmusic-player-bar #progress-bar.pv-waved .pv-wave-time-b {
-  left: calc(100% + 14px);
+  order: 2;
 }
 /* the times now sit at the ends of the waveform, so the stock readout steps aside */
 html[data-pivot][data-pv-wave] ytmusic-player-bar:not([player-fullscreened]) .left-controls .time-info {
   display: none !important;
 }
 
+/* right: the tools, packed at the outer edge, sized to what is in them. The buttons'
+   wrapper dissolves so the speaker can come first with its slider straight after it.
+   The slider is always there, as in Spotify and at Spotify's size, in the accent like
+   every other slider in the skin. */
+html[data-pivot] ytmusic-player-bar:not([player-fullscreened]) {
+  & .right-controls {
+    justify-self: end !important;
+    margin: 0 !important;
+    padding: 0 12px 0 0;
+    gap: 6px;
+  }
+  & .right-controls-buttons {
+    display: contents !important;
+  }
+  & .right-controls yt-icon-button,
+  & .right-controls .pv-bar-btn {
+    margin: 0 !important;
+  }
+  & .right-controls .volume {
+    order: 1;
+  }
+  & .right-controls #volume-slider {
+    order: 2;
+    width: 100px !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  & .right-controls #volume-slider #sliderContainer {
+    margin: 0 4px !important;
+  }
+  & .right-controls .pv-bar-btn {
+    order: 3;
+  }
+  & .right-controls .captions,
+  & .right-controls .playback-rate {
+    order: 4;
+  }
+  & .right-controls .expand-button {
+    order: 5;
+  }
+  & .right-controls .toggle-player-page-button,
+  & .right-controls .exit-fullscreen-button {
+    order: 6;
+  }
+}
+/* a mid-width window: a smaller cover and tighter gaps, so the title keeps some room */
+@media (max-width: 1150px) {
+  html[data-pivot][data-pv-wave] ytmusic-player-bar:not([player-fullscreened]),
+  html[data-pivot][data-pv-wave] ytmusic-miniplayer {
+    grid-template-columns: min(300px, 30vw) minmax(12px, 1fr) minmax(0, 722px) minmax(12px, 1fr) auto !important;
+  }
+  html[data-pivot][data-pv-wave] ytmusic-player-bar:not([player-fullscreened]) .thumbnail-image-wrapper,
+  html[data-pivot][data-pv-wave] ytmusic-player-bar:not([player-fullscreened]) .thumbnail-image-wrapper .image {
+    width: 40px !important;
+    height: 40px !important;
+  }
+  html[data-pivot] ytmusic-player-bar:not([player-fullscreened]) .middle-controls {
+    padding: 0 0 0 12px;
+  }
+  html[data-pivot] ytmusic-player-bar:not([player-fullscreened]) .middle-controls .content-info-wrapper {
+    margin: 0 6px 0 10px !important;
+  }
+}
+/* a narrow window drops shuffle and repeat (they stay in the "more" menu), then the times */
+@media (max-width: 800px) {
+  html[data-pivot] ytmusic-player-bar:not([player-fullscreened]) .left-controls-buttons > .shuffle,
+  html[data-pivot] ytmusic-player-bar:not([player-fullscreened]) .left-controls-buttons > .repeat {
+    display: none !important;
+  }
+}
+@media (max-width: 640px) {
+  html[data-pivot][data-pv-wave] ytmusic-player-bar:not([player-fullscreened]) #progress-bar.pv-waved .pv-wave-time {
+    display: none;
+  }
+}
+
 /* ───────── the newer player bar ─────────
    YouTube Music is rolling out a second player bar, <ytmusic-miniplayer>, in place of
    <ytmusic-player-bar> (seen first in Firefox). It gets the same treatment: accent play
-   disc, solid transport glyphs, hearts for like and dislike, and the waveform on its
-   own row. Its shuffle and repeat icons are left as drawn; only their active colour
+   disc, solid transport glyphs, hearts for like and dislike, and the waveform under
+   the transport. Its shuffle and repeat icons are left as drawn; only their active colour
    changes, because nothing but a translated label tells "repeat one" from "repeat all". */
 html[data-pivot] ytmusic-miniplayer {
   background: transparent !important;
@@ -1507,18 +1691,40 @@ html[data-pv-no-popout] .pv-mini-btn {
   display: none !important;
 }
 
-/* the waveform on its own row, as in the other bar: the progress input stays in place,
-   invisible, on top of the drawn bars, so clicking and dragging still seek */
+/* the same arrangement as the other bar: the transport in the centre with the waveform
+   right under it. The progress input stays in place, invisible, on top of the drawn
+   bars, so clicking and dragging still seek. */
 html[data-pivot][data-pv-wave] ytmusic-miniplayer {
-  padding-top: 34px !important;
+  padding: 0 !important;
+  grid-template-columns: clamp(220px, 30vw, 370px) minmax(12px, 1fr) minmax(0, 722px) minmax(12px, 1fr) auto !important;
+  grid-template-rows: 40px 26px !important;
+  grid-template-areas: 'start . middle . end' 'start . wave . end' !important;
+  gap: 8px 0 !important;
+  align-content: center;
+}
+html[data-pivot][data-pv-wave] ytmusic-miniplayer .ytMusicMiniPlayerMiddleSection,
+html[data-pivot][data-pv-wave] ytmusic-miniplayer .ytmusicPlayerControlsMainControls {
+  height: 40px !important;
+}
+html[data-pivot][data-pv-wave] ytmusic-miniplayer .ytmusicPlayerControlsPlayPauseButton button {
+  width: 40px !important;
+  height: 40px !important;
+}
+html[data-pivot][data-pv-wave] ytmusic-miniplayer .ytMusicMiniPlayerLeftSection,
+html[data-pivot][data-pv-wave] ytmusic-miniplayer .ytMusicMiniPlayerRightSection {
+  align-self: center;
 }
 html[data-pivot][data-pv-wave] ytmusic-miniplayer .ytMusicMiniPlayerProgressBarWrapper.pv-waved {
-  top: 5px !important;
-  left: 50% !important;
+  grid-area: wave;
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
   right: auto !important;
-  transform: translateX(-50%);
-  width: min(860px, 64%) !important;
-  height: 32px !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: auto !important;
+  height: 26px !important;
+  margin: 0 42px !important;
   overflow: visible !important;
 }
 html[data-pivot][data-pv-wave] ytmusic-miniplayer .pv-waved .ytMusicMiniPlayerProgressBar {
@@ -1544,10 +1750,10 @@ html[data-pivot][data-pv-wave] ytmusic-miniplayer .pv-waved .pv-wave-time {
   pointer-events: none;
 }
 html[data-pivot][data-pv-wave] ytmusic-miniplayer .pv-waved .pv-wave-time-a {
-  right: calc(100% + 14px);
+  right: calc(100% + 12px);
 }
 html[data-pivot][data-pv-wave] ytmusic-miniplayer .pv-waved .pv-wave-time-b {
-  left: calc(100% + 14px);
+  left: calc(100% + 12px);
 }
 html[data-pivot][data-pv-wave] ytmusic-miniplayer .ytMusicMiniPlayerTimeInfo {
   display: none !important;

@@ -298,6 +298,7 @@
     toggle('hideUpgrade', 'hide upgrade prompts', 'Removes the Premium banners and the sidebar upgrade entry.'),
     toggle('hideCast', 'hide the cast button'),
     toggle('hideDislike', 'hide the dislike button'),
+    toggle('hidePreview', 'hide the floating cover', 'The small cover or video that floats in the corner while the player page is closed. The arrow in the player bar opens the page again.'),
     toggle('notify', 'song change alerts', 'A desktop notification when a new track starts.'),
     toggle('shortcuts', 'keyboard shortcuts'),
     el('dl', { class: 'pv-keys' },

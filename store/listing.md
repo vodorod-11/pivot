@@ -22,7 +22,8 @@ player should have.
 
 SKIN
 • Sidebar, chips and tabs become pivot headers
-• Waveform progress bar that glides with the song, level-bar volume and sliders
+• Player bar with the transport centred over a waveform progress bar that glides with the song
+• Level-bar volume and sliders
 • Heart and broken-heart like buttons, redrawn transport controls
 • Dark, black and light themes, eight accents, or take the accent from the album art
 • Soft or sharp corners, glass bars, compact rows

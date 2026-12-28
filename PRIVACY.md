@@ -1,6 +1,6 @@
 # Pivot privacy policy
 
-Last updated: 27 December 2026 (version 1.0.1)
+Last updated: 28 December 2026 (version 1.0.2)
 
 Pivot is a browser extension that restyles YouTube Music and adds listening tools. It has
 no account, no server of its own, no analytics and no advertising. Nothing is sold or

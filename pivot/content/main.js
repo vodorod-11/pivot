@@ -298,9 +298,34 @@
     document.body.append(s);
   };
 
+  // Shuffle and repeat belong beside previous and next, as in every other player. The
+  // old bar keeps them among the tools on the right, so its own two buttons are moved
+  // (not copied: their state and click handlers come along) into the transport, and
+  // back again if the skin is switched off. The newer bar already has them there.
+  const placeModes = () => {
+    const bar = document.querySelector('ytmusic-player-bar');
+    if (!bar) return;
+    const transport = bar.querySelector('.left-controls-buttons');
+    const tools = bar.querySelector('.right-controls-buttons');
+    const shuffle = bar.querySelector('yt-icon-button.shuffle');
+    const repeat = bar.querySelector('yt-icon-button.repeat:not(#expand-repeat)');
+    if (!transport || !tools || !shuffle || !repeat) return;
+    const home = PV.settings.skin ? transport : tools;
+    if (shuffle.parentNode === home && repeat.parentNode === home) return;
+    if (home === transport) {
+      transport.prepend(shuffle);
+      transport.append(repeat);
+    } else {
+      const before = tools.querySelector('.expand-button');
+      tools.insertBefore(repeat, before);
+      tools.insertBefore(shuffle, before);
+    }
+  };
+
   const mountButtons = () => {
     mountDefs();
     mountWave();
+    placeModes();
     const nav = document.querySelector('ytmusic-nav-bar #right-content');
     if (nav && !nav.querySelector('.pv-nav-btn')) {
       nav.prepend(el('button', { class: 'pv-nav-btn pv-ui', type: 'button', title: 'Pivot settings (Alt+P)', onclick: () => PV.hub.toggle(), text: 'pivot' }));

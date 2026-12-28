@@ -43,6 +43,10 @@ same elements, and only one extension can own the player's audio at a time.
 - Sidebar, chips and tabs become pivot headers; the current one is bold and in the accent gradient.
 - Rounded artwork with depth, gradient play buttons, soft rows with the playing track highlighted.
 - Glass top bar and player bar, and an accent glow behind the app.
+- The player bar laid out like other players: the track on the left, the transport (with shuffle
+  and repeat) in the centre right over the progress bar, and volume and tools on the right.
+  The cover that floats in the corner while the player page is closed is hidden; "hide the
+  floating cover" in the hub brings it back.
 - Waveform sliders: the progress bar is a row of thin bars shaped like an audio waveform (played
   part in the accent, gliding with the song), and volume and option sliders are rising level bars.
 - The YouTube Music mark and the tab icon redrawn in your accent ("accent logo" in the hub).

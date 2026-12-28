@@ -76,6 +76,7 @@
   let state = null;
   let enabled = true;
   let dismissed = false;
+  let pausedAt = 0; // when playback last stopped, to tell a pause from a track change
   let pos = { x: 0.5, v: EDGE }; // x: centre as a fraction of the width; v: px from the top (negative: from the bottom)
   let thumbKey = '';
   let timer = 0;
@@ -268,7 +269,13 @@
     chrome.storage.onChanged.addListener((changes, area) => {
       guard(() => {
         if (area === AREA && changes[NOW]) {
-          state = changes[NOW].newValue || null;
+          const next = changes[NOW].newValue || null;
+          // "Hide on this tab" lasts until the music is started again after a real pause.
+          // The blip between two tracks is not one, so the pill stays hidden through it.
+          const wasPlaying = !!(state && state.playing);
+          if (next && !next.playing && wasPlaying) pausedAt = Date.now();
+          if (dismissed && next && next.playing && state && !wasPlaying && Date.now() - pausedAt > 1500) dismissed = false;
+          state = next;
           render();
         }
         if (area === 'local' && changes[SETTINGS]) {
