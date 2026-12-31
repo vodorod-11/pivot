@@ -58,6 +58,10 @@ same elements, and only one extension can own the player's audio at a time.
 
 **Playlist tools** (a bar above the tracks on any playlist page)
 - Search inside the playlist, sort it (title, artist, album, length, reversed), and show duplicates.
+- **Remove copies:** in the duplicates view, exact copies of a track (same title, artist and
+  length) can be taken out of a playlist you own, keeping the first of each. The button has
+  to be held down, it goes through YouTube Music's own "remove from playlist", and it leaves
+  remasters and live versions alone.
 - "Load all" pulls in a long playlist without manual scrolling.
 - Nothing is edited: filtering hides rows and sorting only changes the order they are drawn in.
 
@@ -135,8 +139,8 @@ pivot/                the extension (load this folder unpacked)
   content/island.js    the pill on other tabs
   content/now.js       now-playing state shared with the pill
   content/mini.js      mini window
-  content/bridge.js    page-side helper for the volume slider
-  content/playlist.js  playlist search, sort, duplicates
+  content/bridge.js    page-side helper for the volume slider, seeking and playlist removal
+  content/playlist.js  playlist search, sort, duplicates, removing copies
   content/hub.js       settings hub
   content/main.js      wiring, sleep timer, shortcuts, album-art accent
   popup/               toolbar popup, and the window that asks for the pill's access

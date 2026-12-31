@@ -68,6 +68,7 @@
     }
     .pvc-btn:hover { background: rgba(255, 255, 255, 0.14); }
     .pvc-btn:active { transform: scale(0.9); }
+    @media (prefers-reduced-motion: reduce) { .pvc-btn, .pvc-fill { transition: none !important; } }
     .pvc-btn:focus-visible { outline: 2px solid var(--a1); outline-offset: 2px; }
     .pvc-btn svg { display: block; fill: currentColor; }
     .pvc-quiet { color: rgba(255, 255, 255, 0.7); }

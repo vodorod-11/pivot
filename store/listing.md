@@ -38,7 +38,7 @@ MINI PLAYER
 • Optional pill on your other tabs that opens into a mini player when you point at it
 
 PLAYLIST TOOLS
-• Search inside a playlist, sort it, find duplicates, load long playlists in one go
+• Search inside a playlist, sort it, find duplicates and remove exact copies, load long playlists in one go
 
 AUDIO STUDIO
 • 10-band equaliser with presets, playback speed, reverb, stereo width, volume leveller,
@@ -144,8 +144,9 @@ open https://music.youtube.com and play any song.
 
 - All code is in the package, unminified. No remote code, no analytics.
 - Network: only https://lrclib.net/api (lyrics lookup from the background script).
-- `content/bridge.js` runs in the page world. It handles two events only: seeking through
-  the page's own player, and setting the page's own volume slider.
+- `content/bridge.js` runs in the page world. It handles three events only: seeking through
+  the page's own player, setting the page's own volume slider, and pressing the page's own
+  "remove from playlist" menu entry for a row the user chose to remove in the playlist tool.
 - `scripting` and the optional `http://*/*`, `https://*/*` access are used only for the
   optional "mini player on other tabs": the hub switch opens `popup/allow.html`, which
   calls `permissions.request`; `background.js` then registers `content/island.js`, which

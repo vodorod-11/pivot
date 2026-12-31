@@ -577,15 +577,15 @@ html[data-pivot] {
     border: 0 !important;
     border-radius: 50% !important;
     background: transparent !important;
-    box-shadow: inset 0 0 0 1.5px rgba(var(--pv-ink), 0.26);
+    box-shadow: none;
     color: var(--pv-fg) !important;
     transition: background 0.15s, box-shadow 0.15s, transform 0.2s var(--pv-ease);
   }
   & ytmusic-carousel-shelf-renderer .next-items-button:not([disabled]):hover,
   & ytmusic-carousel-shelf-renderer .previous-items-button:not([disabled]):hover {
-    background: linear-gradient(135deg, var(--pv-a1), var(--pv-a2)) !important;
+    background: var(--pv-hover) !important;
     box-shadow: none;
-    color: #fff !important;
+    color: var(--pv-fg) !important;
   }
   & ytmusic-carousel-shelf-renderer .next-items-button:not([disabled]):active,
   & ytmusic-carousel-shelf-renderer .previous-items-button:not([disabled]):active {
@@ -1202,9 +1202,11 @@ html[data-pivot] .ytSpecButtonShapeNextOutline:hover {
   border-color: transparent !important;
   color: #fff !important;
 }
+/* the sidebar's own buttons (new playlist, sign in): a soft fill and no outline, so the
+   one outlined thing on a page is the thing that matters */
 html[data-pivot] #guide-renderer .ytSpecButtonShapeNextHost {
-  background: transparent !important;
-  box-shadow: inset 0 0 0 1.5px rgba(var(--pv-ink), 0.24);
+  background: rgba(var(--pv-ink), 0.08) !important;
+  box-shadow: none;
   color: var(--pv-fg) !important;
 }
 html[data-pivot] #guide-renderer .ytSpecButtonShapeNextHost:hover {
@@ -1780,5 +1782,32 @@ html[data-pivot][data-pv-wave] .pv-wave-drag .pv-wave-rest {
   html[data-pivot] tp-yt-paper-tabs *,
   html[data-pivot] ytmusic-tabs * {
     scrollbar-width: none;
+  }
+}
+
+/* ───────── a like that answers back ─────────
+   main.js adds .pv-pop to a heart at the moment it is clicked on: a short dip, a swell
+   past full size, and back. It never runs for a heart that was already filled. */
+@keyframes pv-heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  28% {
+    transform: scale(0.76);
+  }
+  62% {
+    transform: scale(1.24);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+html[data-pivot] .pv-pop {
+  animation: pv-heart-pop 0.52s cubic-bezier(0.23, 1, 0.32, 1);
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-pivot] .pv-pop {
+    animation: none;
   }
 }

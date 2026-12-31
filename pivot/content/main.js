@@ -353,6 +353,23 @@
     }
   };
 
+  // ── a like that answers back ───────────────────────────────
+  // When a track is liked, its heart dips and swells once. Only a click that turns the
+  // like on does it: a heart that is already filled when a liked track comes up stays
+  // still, and un-liking is quiet. The styling (and the reduce-motion rule) is in skin.css.
+  const onLikeClick = (e) => {
+    const button = e.target.closest && e.target.closest('ytmusic-like-button-renderer .like button, ytmusic-miniplayer like-button-view-model button');
+    if (!button) return;
+    const old = button.closest('ytmusic-like-button-renderer');
+    const wasLiked = old ? old.getAttribute('like-status') === 'LIKE' : button.getAttribute('aria-pressed') === 'true';
+    if (wasLiked) return;
+    const icon = button.querySelector('yt-icon, .ytSpecButtonShapeNextIcon') || button;
+    icon.classList.remove('pv-pop');
+    void icon.offsetWidth; // lets the animation start over on a quick second like
+    icon.classList.add('pv-pop');
+    setTimeout(() => icon.classList.remove('pv-pop'), 700);
+  };
+
   // ── shortcuts ──────────────────────────────────────────────
   const onKey = (e) => {
     if (e.key === 'Escape') {
@@ -428,6 +445,7 @@
       });
     }, 1000);
     document.addEventListener('keydown', onKey, true);
+    document.addEventListener('click', (e) => PV.safe('main.like', () => onLikeClick(e)), true);
 
     if (hasRuntime) {
       chrome.runtime.onMessage.addListener((msg) => {

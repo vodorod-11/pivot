@@ -9,7 +9,7 @@
     skin: true,
     theme: 'dark', // dark | black | light
     accent: 'magenta',
-    dynamicAccent: false,
+    dynamicAccent: true, // the accent comes from the cover of what is playing
     lowercase: true,
     motion: true,
     ambient: true,

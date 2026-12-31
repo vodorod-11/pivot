@@ -1,7 +1,26 @@
-﻿# Changelog
+# Changelog
 
 Each version here matches a release on GitHub with the same zip that goes to the
 Chrome Web Store and Firefox Add-ons.
+
+## 1.0.3 (2026-12-31)
+
+**Playlist tool**
+- **Remove copies:** in the duplicates view, exact copies of a track (same title, artist and
+  length) can be removed from a playlist you own, keeping the first of each. The button has
+  to be held down for about a second; a click does nothing. It uses YouTube Music's own
+  "remove from playlist". Remasters, live versions and other variants are never removed.
+- "Load all" shows how many tracks it has loaded so far.
+- The controls in the bar have corners that follow the bar's own.
+
+**Polish**
+- A heart dips and swells once when you like a track.
+- Grey lines stand in for the lyrics in the stage while they are being fetched.
+- The accent follows the album art by default on new installs. Existing installs keep
+  their setting; it is "match the album art" in the hub.
+- Shelf arrows and the sidebar buttons lose their outlines.
+- With "reduce motion" switched on in the system, the stage's spectrum bars and the new
+  animations stay still.
 
 ## 1.0.2 (2026-12-28)
 

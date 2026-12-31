@@ -712,6 +712,35 @@ html[data-pivot][data-pv-theme='light'] .pv-bar-btn.pv-ui {
 .pv-pl-dupe {
   box-shadow: inset 3px 0 0 var(--pv-a2, #f58220);
 }
+/* an exact copy of an earlier row: what "remove copies" would take out */
+.pv-pl-copy {
+  box-shadow: inset 3px 0 0 #e5484d;
+  background: color-mix(in srgb, #e5484d 9%, transparent) !important;
+}
+/* The one button here that changes the playlist. It has to be held: red runs across it
+   from the left for as long as it is down (playlist.js drives --pv-hold from 0 to 1),
+   and it only acts when the red reaches the other side. */
+.pv-ui .pv-pl-remove {
+  background: linear-gradient(90deg, #e5484d calc(var(--pv-hold, 0) * 100%), rgba(229, 72, 77, 0.14) 0);
+  box-shadow: inset 0 0 0 1.5px rgba(229, 72, 77, 0.8);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pv-ui .pv-pl-remove:hover {
+  background: linear-gradient(90deg, #e5484d calc(var(--pv-hold, 0) * 100%), rgba(229, 72, 77, 0.24) 0);
+}
+.pv-ui .pv-pl-remove.pv-holding {
+  transform: scale(0.97);
+}
+
+/* The bar's corners and the corners of what sits inside it share a centre: the inner
+   radius is the outer one less the 8px of padding between them. */
+.pv-pl .pv-pl-search,
+.pv-pl .pv-pl-select,
+.pv-ui.pv-pl .pv-pl-btn {
+  border-radius: max(0px, calc(var(--pv-r-l, 16px) - 8px));
+}
 
 /* ───────── now-playing stage ───────── */
 .pv-stage {
@@ -1099,4 +1128,33 @@ html[data-pivot][data-pv-theme='light'] .pv-bar-btn.pv-ui {
   border-radius: 3px;
   background: var(--pv-ui-fg);
   box-shadow: 0 0 0 3px var(--pv-ui-bg);
+}
+
+/* lyrics on their way: grey lines where the words will be */
+.pv-lyr-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-top: 6px;
+}
+.pv-lyr-skel span {
+  display: block;
+  height: 22px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.08) 20%, rgba(255, 255, 255, 0.18) 50%, rgba(255, 255, 255, 0.08) 80%);
+  background-size: 220% 100%;
+  animation: pv-skel 1.6s linear infinite;
+}
+@keyframes pv-skel {
+  from {
+    background-position: 110% 0;
+  }
+  to {
+    background-position: -110% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv-lyr-skel span {
+    animation: none;
+  }
 }

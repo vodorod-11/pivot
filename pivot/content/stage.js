@@ -107,6 +107,19 @@
     refs.lines.style.transform = '';
   };
 
+  // While the lyrics are being looked up, grey lines stand where they will appear, so
+  // the column does not jump when they arrive. The words are there for screen readers.
+  const showLyricPlaceholder = () => {
+    const widths = [62, 88, 74, 94, 55, 80];
+    const lines = widths.map((w) => {
+      const line = el('span');
+      line.style.width = `${w}%`;
+      return line;
+    });
+    refs.lines.replaceChildren(el('div', { class: 'pv-lyr-skel', role: 'status', 'aria-label': 'Finding lyrics' }, lines));
+    refs.lines.style.transform = '';
+  };
+
   const loadLyrics = async () => {
     const t = PV.track;
     if (!t) return;
@@ -121,7 +134,7 @@
     lyrKey = t.key;
     lyr = null;
     activeLine = -1;
-    showLyricMessage('finding lyrics…');
+    showLyricPlaceholder();
     const found = await PV.lyrics.get(t);
     if (!PV.track || PV.track.key !== t.key) return; // track changed while we waited
     lyr = found;
@@ -182,12 +195,14 @@
     refs.playIcon.replaceChildren(svg(v && !v.paused ? ICONS.pause : ICONS.play, 26));
   };
 
-  // spectrum: flat bars along the bottom edge, in the accent gradient
+  // spectrum: flat bars along the bottom edge, in the accent gradient. It is constant
+  // motion, so it stays off for anyone who has asked their system to reduce motion.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const drawViz = () => {
     raf = 0;
     if (!open) return;
     const canvas = refs.viz;
-    const analyser = PV.settings.visualizer && PV.audio.active ? PV.audio.analyser : null;
+    const analyser = PV.settings.visualizer && PV.audio.active && !calm.matches ? PV.audio.analyser : null;
     canvas.hidden = !analyser;
     if (analyser) {
       const dpr = Math.min(2, devicePixelRatio || 1);
