@@ -13,8 +13,10 @@ from version 140. One folder and one manifest serve both.
 ## Install
 
 **[Get Pivot from the Chrome Web Store](https://chromewebstore.google.com/detail/jdaokhfchpcbimehnpnmmlfinmehmmdo)**
-for Chrome, Vivaldi, Edge, Brave and other Chromium browsers. The Firefox Add-ons listing is
-in review.
+for Chrome, Vivaldi, Edge, Brave and other Chromium browsers.
+
+**[Get Pivot from Firefox Add-ons](https://addons.mozilla.org/firefox/addon/pivot-metro-for-youtube-music/)**
+for Firefox 140 and later.
 
 Or load it straight from this repository:
 
